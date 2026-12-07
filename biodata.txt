@@ -1,0 +1,3 @@
+nama	: Muhammad Fahri Rizki
+NPM	: 51422028
+KElas	: 3IA24

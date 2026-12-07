@@ -1,0 +1,42 @@
+{
+  "admin": {
+    "password": "scrypt:32768:8:1$qakbRfgVFz6zl3F3$983ef004cf5e99a78983193950303e6b73b7a31df4babad02b89a80483496effddb2463fe8a837175f0385af5ed4d31dc36ba1e6111f8af9e96d492e28eb7d2d",
+    "role": "admin",
+    "nim": "ADMIN001",
+    "nama_lengkap": "Administrator",
+    "email": "admin@system.com",
+    "created_at": "2025-08-08T23:27:48.336664",
+    "is_active": true,
+    "has_registered_face": false
+  },
+  "asal": {
+    "password": "scrypt:32768:8:1$qGuBY4u9YAMmVYrm$bd0f4b7a6c384c06d104d169124980a97cf3b0aec8c7e10ac1553663566eeafadbcf4a59c67d2ac593c56d515f8c83b8e081aead4ce051058ccb1258363b026b",
+    "role": "student",
+    "nim": "51422028",
+    "nama_lengkap": "Muhammad Fahri Rizki",
+    "email": "muhammadfahri22lisa@gmail.com",
+    "created_at": "2025-08-09T00:46:00.165938",
+    "is_active": true,
+    "has_registered_face": true
+  },
+  "fahrizkii@student.gunadarma.ac.id": {
+    "password": "scrypt:32768:8:1$MTEVB4cqtNEXtyCF$65d19094db91a44ffd4030ee9a51899abe8ec4d657d91ae63ddc9b676fbe5d925e608d8603acd48677e105af26f4bd4654972a4a3af62afb7851bcad13b6f4ad",
+    "role": "student",
+    "nim": "432322222",
+    "nama_lengkap": "Muhammad Fahri Rizki",
+    "email": "fahrixryuu@gmail.com",
+    "created_at": "2026-01-24T09:47:11.004295",
+    "is_active": true,
+    "has_registered_face": true
+  },
+  "nirmala": {
+    "password": "scrypt:32768:8:1$GuxiePpir1x6WY2Q$a261fa56b41b48611c823eef0e15088c4e220db2c8c79dfc7d5447915e9927d91446c851a926edc800efb054ce21d41dd131f4812e5ea9447c27227edce564d0",
+    "role": "student",
+    "nim": "51422023",
+    "nama_lengkap": "fahri",
+    "email": "fahrixryuu@gmail.com",
+    "created_at": "2026-01-24T10:15:59.727663",
+    "is_active": true,
+    "has_registered_face": true
+  }
+}

@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Wajah - Sistem Absensi Face Recognition</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 2rem 0;
+        }
+
+        .face-registration-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header-icon {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .camera-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .camera-container {
+            position: relative;
+            display: inline-block;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            background: #000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        #video {
+            width: 100%;
+            max-width: 640px;
+            height: auto;
+            display: block;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .face-overlay {
+            position: absolute;
+            border: 3px solid #00ff00;
+            border-radius: 8px;
+            display: none;
+            pointer-events: none;
+        }
+
+        .face-detection-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .face-detected {
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+        }
+
+        .face-not-detected {
+            background: linear-gradient(135deg, var(--danger-color), #e74c3c);
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-camera {
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            min-width: 150px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--info-color), #6f42c1);
+            color: white;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(23, 162, 184, 0.4);
+        }
+
+        .btn-capture {
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            color: white;
+        }
+
+        .btn-capture:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, var(--danger-color), #e74c3c);
+            color: white;
+        }
+
+        .btn-stop:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .btn-back {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .captured-faces {
+            margin-top: 2rem;
+        }
+
+        .face-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 15px;
+            object-fit: cover;
+            border: 3px solid var(--success-color);
+            margin: 0.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .face-preview:hover {
+            transform: scale(1.05);
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--info-color);
+        }
+
+        .instructions h5 {
+            color: var(--info-color);
+            margin-bottom: 1rem;
+        }
+
+        .instructions ul {
+            margin-bottom: 0;
+        }
+
+        .instructions li {
+            margin-bottom: 0.5rem;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            color: white;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, var(--danger-color), #e74c3c);
+            color: white;
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, var(--warning-color), #fd7e14);
+            color: white;
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, var(--info-color), #6f42c1);
+            color: white;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step.completed {
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            color: white;
+        }
+
+        .step-line {
+            width: 40px;
+            height: 2px;
+            background: #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .step-line.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        @media (max-width: 768px) {
+            .face-registration-container {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+
+            .camera-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn-camera {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .progress-indicator {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="face-registration-container">
+            <div class="header-section">
+                <div class="header-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h2 class="fw-bold text-dark mb-1">Daftarkan Wajah Anda</h2>
+                <p class="text-muted">Sistem Absensi Face Recognition</p>
+            </div>
+
+            <!-- Progress Indicator -->
+            <div class="progress-indicator">
+                <div class="step active" id="step1">1</div>
+                <div class="step-line" id="line1"></div>
+                <div class="step" id="step2">2</div>
+                <div class="step-line" id="line2"></div>
+                <div class="step" id="step3">3</div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div id="flashMessages">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Instructions -->
+            <div class="instructions">
+                <h5><i class="fas fa-info-circle me-2"></i>Petunjuk Pendaftaran Wajah</h5>
+                <ul>
+                    <li><strong>Posisi:</strong> Duduk atau berdiri dengan nyaman di depan kamera</li>
+                    <li><strong>Pencahayaan:</strong> Pastikan pencahayaan ruangan cukup terang</li>
+                    <li><strong>Wajah:</strong> Arahkan wajah langsung ke kamera, hindari memakai kacamata hitam atau masker</li>
+                    <li><strong>Variasi:</strong> Ambil gambar dari sudut yang sedikit berbeda untuk hasil yang lebih baik</li>
+                    <li><strong>Kualitas:</strong> Pastikan wajah terlihat jelas dan tidak blur</li>
+                </ul>
+            </div>
+
+            <!-- Camera Section -->
+            <div class="camera-section">
+                <h4 class="mb-3">
+                    <i class="fas fa-camera me-2"></i>Kamera Face Recognition
+                </h4>
+                
+                <!-- Camera Display -->
+                <div class="camera-container" id="cameraContainer">
+                    <video id="video" autoplay muted></video>
+                    <canvas id="canvas"></canvas>
+                    <div class="face-overlay" id="faceOverlay"></div>
+                    <div class="face-detection-indicator" id="detectionIndicator">
+                        <i class="fas fa-exclamation-triangle me-1"></i>Tidak ada wajah terdeteksi
+                    </div>
+                </div>
+
+                <!-- Camera Controls -->
+                <div class="camera-controls">
+                    <button class="btn btn-camera btn-start" id="startCamera">
+                        <i class="fas fa-play me-2"></i>Mulai Kamera
+                    </button>
+                    <button class="btn btn-camera btn-capture" id="captureBtn" style="display: none;" disabled>
+                        <i class="fas fa-camera me-2"></i>Ambil Gambar
+                    </button>
+                    <button class="btn btn-camera btn-save" id="saveBtn" style="display: none;" disabled>
+                        <i class="fas fa-save me-2"></i>Simpan Wajah
+                    </button>
+                    <button class="btn btn-camera btn-stop" id="stopCamera" style="display: none;">
+                        <i class="fas fa-stop me-2"></i>Hentikan
+                    </button>
+                </div>
+
+                <!-- Face Counter -->
+                <div id="faceCounter" class="mt-3" style="display: none;">
+                    <h6>Gambar Wajah yang Diambil: <span id="captureCount" class="text-primary">0</span>/5</h6>
+                    <small class="text-muted">Ambil beberapa gambar dari sudut yang berbeda untuk hasil yang lebih akurat</small>
+                </div>
+
+                <!-- Status Display -->
+                <div id="statusDisplay" class="mt-3"></div>
+            </div>
+
+            <!-- Captured Faces Preview -->
+            <div class="captured-faces" id="capturedFaces" style="display: none;">
+                <h5 class="text-center mb-3">
+                    <i class="fas fa-images me-2"></i>Gambar yang Diambil
+                </h5>
+                <div class="d-flex justify-content-center flex-wrap" id="facePreviewContainer">
+                    <!-- Face previews will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-4">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-camera btn-back me-2">
+                    <i class="fas fa-arrow-left me-2"></i>Kembali ke Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Variables
+        let video = document.getElementById('video');
+        let canvas = document.getElementById('canvas');
+        let context = canvas.getContext('2d');
+        let stream = null;
+        let capturedImages = [];
+        let faceDetectionInterval = null;
+
+        // Elements
+        const startCamera = document.getElementById('startCamera');
+        const captureBtn = document.getElementById('captureBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const stopCamera = document.getElementById('stopCamera');
+        const statusDisplay = document.getElementById('statusDisplay');
+        const faceCounter = document.getElementById('faceCounter');
+        const captureCount = document.getElementById('captureCount');
+        const capturedFaces = document.getElementById('capturedFaces');
+        const facePreviewContainer = document.getElementById('facePreviewContainer');
+        const faceOverlay = document.getElementById('faceOverlay');
+        const detectionIndicator = document.getElementById('detectionIndicator');
+
+        // Progress steps
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const line1 = document.getElementById('line1');
+        const line2 = document.getElementById('line2');
+
+        // Start Camera
+        startCamera.addEventListener('click', async () => {
+            try {
+                showStatus('Memulai kamera...', 'info');
+                updateProgress(1);
+                
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    }
+                });
+                
+                video.srcObject = stream;
+                
+                video.onloadedmetadata = () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    
+                    startCamera.style.display = 'none';
+                    captureBtn.style.display = 'inline-block';
+                    stopCamera.style.display = 'inline-block';
+                    faceCounter.style.display = 'block';
+                    detectionIndicator.style.display = 'block';
+                    
+                    // Start face detection
+                    startFaceDetection();
+                    
+                    showStatus('Kamera aktif! Posisikan wajah Anda di depan kamera', 'success');
+                    updateProgress(2);
+                };
+                
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                showStatus('Gagal mengakses kamera. Pastikan kamera tersedia dan izin diberikan.', 'danger');
+            }
+        });
+
+        // Face Detection
+        function startFaceDetection() {
+            if (typeof cv === 'undefined') {
+                // Fallback without OpenCV - just enable capture button
+                captureBtn.disabled = false;
+                detectionIndicator.className = 'face-detection-indicator face-detected';
+                detectionIndicator.innerHTML = '<i class="fas fa-check-circle me-1"></i>Siap mengambil gambar';
+                return;
+            }
+
+            faceDetectionInterval = setInterval(() => {
+                if (stream && video.videoWidth > 0) {
+                    detectFaces();
+                }
+            }, 500);
+        }
+
+        function detectFaces() {
+            // Simple face detection simulation
+            // In real implementation, you would use face-api.js or similar
+            const faceDetected = Math.random() > 0.3; // Simulate face detection
+            
+            if (faceDetected) {
+                captureBtn.disabled = false;
+                detectionIndicator.className = 'face-detection-indicator face-detected';
+                detectionIndicator.innerHTML = '<i class="fas fa-check-circle me-1"></i>Wajah terdeteksi';
+                faceOverlay.style.display = 'block';
+                
+                // Position overlay (simplified)
+                const videoRect = video.getBoundingClientRect();
+                faceOverlay.style.left = `${videoRect.width * 0.25}px`;
+                faceOverlay.style.top = `${videoRect.height * 0.25}px`;
+                faceOverlay.style.width = `${videoRect.width * 0.5}px`;
+                faceOverlay.style.height = `${videoRect.height * 0.5}px`;
+            } else {
+                captureBtn.disabled = true;
+                detectionIndicator.className = 'face-detection-indicator face-not-detected';
+                detectionIndicator.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i>Posisikan wajah ke kamera';
+                faceOverlay.style.display = 'none';
+            }
+        }
+
+        // Capture Image
+        captureBtn.addEventListener('click', () => {
+            if (!stream) {
+                showStatus('Kamera belum dimulai!', 'danger');
+                return;
+            }
+
+            try {
+                // Capture image from video
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = canvas.toDataURL('image/jpeg', 0.8);
+                
+                // Add to captured images
+                capturedImages.push(imageData);
+                
+                // Update counter
+                captureCount.textContent = capturedImages.length;
+                
+                // Show preview
+                addFacePreview(imageData, capturedImages.length);
+                
+                // Show captured faces section
+                capturedFaces.style.display = 'block';
+                
+                // Check if ready to save
+                if (capturedImages.length >= 1) {
+                    saveBtn.style.display = 'inline-block';
+                    saveBtn.disabled = false;
+                    updateProgress(3);
+                }
+                
+                // Show success message
+                showStatus(`Gambar ke-${capturedImages.length} berhasil diambil!`, 'success');
+                
+                // Limit to 5 images
+                if (capturedImages.length >= 5) {
+                    captureBtn.disabled = true;
+                    showStatus('Maksimal 5 gambar telah diambil. Siap untuk disimpan!', 'warning');
+                }
+                
+            } catch (error) {
+                console.error('Error capturing image:', error);
+                showStatus('Gagal mengambil gambar', 'danger');
+            }
+        });
+
+        // Save Faces
+        saveBtn.addEventListener('click', async () => {
+            if (capturedImages.length === 0) {
+                showStatus('Belum ada gambar yang diambil!', 'danger');
+                return;
+            }
+
+            try {
+                // Disable button and show loading
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<span class="loading me-2"></span>Menyimpan...';
+                
+                showStatus('Memproses dan menyimpan data wajah...', 'info');
+
+                // Send one image to server (Flask will handle the encoding)
+                const formData = new FormData();
+                formData.append('image', capturedImages[0]); // Send the best image
+
+                const response = await fetch('{{ url_for("save_face") }}', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    showStatus(result.message, 'success');
+                    
+                    // Stop camera
+                    stopCameraStream();
+                    
+                    // Redirect after success
+                    setTimeout(() => {
+                        window.location.href = '{{ url_for("dashboard") }}';
+                    }, 3000);
+                    
+                } else {
+                    showStatus(result.message || 'Gagal menyimpan data wajah', 'danger');
+                }
+
+            } catch (error) {
+                console.error('Error saving faces:', error);
+                showStatus('Terjadi kesalahan saat menyimpan data wajah', 'danger');
+            } finally {
+                // Re-enable button
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-save me-2"></i>Simpan Wajah';
+            }
+        });
+
+        // Stop Camera
+        stopCamera.addEventListener('click', () => {
+            stopCameraStream();
+        });
+
+        function stopCameraStream() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                video.srcObject = null;
+            }
+
+            if (faceDetectionInterval) {
+                clearInterval(faceDetectionInterval);
+                faceDetectionInterval = null;
+            }
+
+            // Reset UI
+            startCamera.style.display = 'inline-block';
+            captureBtn.style.display = 'none';
+            saveBtn.style.display = 'none';
+            stopCamera.style.display = 'none';
+            faceCounter.style.display = 'none';
+            detectionIndicator.style.display = 'none';
+            faceOverlay.style.display = 'none';
+            
+            captureBtn.disabled = true;
+            saveBtn.disabled = true;
+
+            showStatus('Kamera dihentikan', 'info');
+            updateProgress(1);
+        }
+
+        // Add face preview
+        function addFacePreview(imageData, index) {
+            const img = document.createElement('img');
+            img.src = imageData;
+            img.className = 'face-preview';
+            img.title = `Gambar wajah ke-${index}`;
+            img.alt = `Face ${index}`;
+            
+            // Add click to remove functionality
+            img.addEventListener('click', () => {
+                if (confirm('Hapus gambar ini?')) {
+                    removeFacePreview(index - 1);
+                }
+            });
+            
+            facePreviewContainer.appendChild(img);
+        }
+
+        // Remove face preview
+        function removeFacePreview(index) {
+            capturedImages.splice(index, 1);
+            facePreviewContainer.innerHTML = '';
+            
+            // Rebuild previews
+            capturedImages.forEach((imageData, i) => {
+                addFacePreview(imageData, i + 1);
+            });
+            
+            // Update counter
+            captureCount.textContent = capturedImages.length;
+            
+            // Enable/disable capture button
+            if (capturedImages.length < 5) {
+                captureBtn.disabled = false;
+            }
+            
+            // Hide save button if no images
+            if (capturedImages.length === 0) {
+                saveBtn.style.display = 'none';
+                saveBtn.disabled = true;
+                capturedFaces.style.display = 'none';
+                updateProgress(2);
+            }
+            
+            showStatus(`Gambar dihapus. Total: ${capturedImages.length}`, 'info');
+        }
+
+        // Update progress
+        function updateProgress(currentStep) {
+            // Reset all steps
+            [step1, step2, step3].forEach(step => {
+                step.classList.remove('active', 'completed');
+            });
+            [line1, line2].forEach(line => {
+                line.classList.remove('active');
+            });
+
+            // Update steps
+            for (let i = 1; i <= currentStep; i++) {
+                const step = document.getElementById(`step${i}`);
+                if (i < currentStep) {
+                    step.classList.add('completed');
+                } else if (i === currentStep) {
+                    step.classList.add('active');
+                }
+                
+                // Update lines
+                if (i < currentStep) {
+                    const line = document.getElementById(`line${i}`);
+                    if (line) line.classList.add('active');
+                }
+            }
+        }
+
+        // Show status function
+        function showStatus(message, type) {
+            const alertClass = {
+                'success': 'alert-success',
+                'danger': 'alert-danger', 
+                'warning': 'alert-warning',
+                'info': 'alert-info'
+            };
+
+            const iconClass = {
+                'success': 'fa-check-circle',
+                'danger': 'fa-exclamation-triangle',
+                'warning': 'fa-exclamation-triangle', 
+                'info': 'fa-info-circle'
+            };
+
+            statusDisplay.innerHTML = `
+                <div class="alert ${alertClass[type]} alert-dismissible fade show" role="alert">
+                    <i class="fas ${iconClass[type]} me-2"></i>${message}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
+        // Auto dismiss flash messages
+        setTimeout(() => {
+            const flashMessages = document.getElementById('flashMessages');
+            if (flashMessages) {
+                const alerts = flashMessages.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }
+        }, 5000);
+
+        // Check camera permissions on page load
+        window.addEventListener('load', () => {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                showStatus('Sistem siap. Klik "Mulai Kamera" untuk memulai pendaftaran wajah.', 'info');
+            } else {
+                showStatus('Browser tidak mendukung akses kamera', 'danger');
+                startCamera.disabled = true;
+            }
+            
+            updateProgress(1);
+        });
+
+        // Prevent accidental page leave
+        window.addEventListener('beforeunload', (e) => {
+            if (stream && capturedImages.length > 0) {
+                e.preventDefault();
+                e.returnValue = '';
+                return 'Anda memiliki gambar yang belum disimpan. Yakin ingin meninggalkan halaman?';
+            }
+        });
+    </script>
+</body>
+</html>

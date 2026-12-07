@@ -1,0 +1,20 @@
+# Environment secrets
+.env
+backend/.env
+face-service/.env
+frontend/.env
+
+# Build artifacts & dependencies
+backend/bin/
+frontend/node_modules/
+frontend/dist/
+face-service/.venv/
+face-service/__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
